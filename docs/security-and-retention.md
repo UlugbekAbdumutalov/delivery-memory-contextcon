@@ -1,0 +1,13 @@
+# Security and retention scope
+
+This build is a **loopback-only synthetic demonstration**. Local role/workspace selection is intentionally available for reviewer/approver and isolation tests. It is not real identity verification. Production mode refuses startup until an established production identity integration is implemented. Do not expose these demo ports or role selection publicly or upload real customer records.
+
+Implemented: signed SameSite Strict sessions, per-session mutation tokens, request origin checks, host allowlist, server-side workspace checks for cases/sources/facts/snapshots/activity, generated private storage keys, upload/type/page/pixel bounds, 25-second extraction timeout, job and storage quotas, delayed bounded retries, explicit provider opt-in, no SDK retries, structured model output validation and citation checks, canonical approval validation, and immutable approved snapshot updates blocked at the database level.
+
+The in-memory local rate limiter is a demonstration limit, not a distributed production control. PDF decompression and native libraries are not contained by an OS memory/cgroup sandbox here. Add resource-isolated extraction, OIDC/authentication with real memberships, HTTPS/secure cookies, centralized rate/budget controls, backup controls, retention jobs and deployment monitoring before public use. A private object-store adapter is not implemented.
+
+Original files are never executed or automatically shared. Document text is untrusted input. A model cannot select a datapack, approve facts or perform authoritative arithmetic. The app stores concise validated inputs/outputs, operations and citations; no private model reasoning, raw provider headers, secrets or hidden model traces are collected.
+
+Exports are PDF and JSON; there is no executable spreadsheet export. No automatic email or external packet submission exists. Redacted derivative generation replaces exact selected strings in packet data before PDF/JSON rendering; originals remain private and unchanged. It is not visual masking. It does not sanitize source images/PDF binaries, fuzzy variants or text a reviewer did not select. The integration test extracts generated PDF text to verify removal. Image rendering and a full redaction UX still require further work.
+
+`demo:reset` deletes local demo database records and reseeds fixture data only. It deliberately does not call remote deletion APIs; old local object bytes may remain until a documented operator cleanup. Do not promise automatic cross-provider retention/deletion. Remote unpublish, artifacts, backups and provider logs require verified separate procedures. Never bulk-delete unrelated personal memories.

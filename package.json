@@ -1,0 +1,33 @@
+{
+  "name": "delivery-memory-contextcon",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/manage.mjs dev",
+    "build": "npm run build -w apps/web",
+    "doctor": "node scripts/manage.mjs doctor",
+    "db:migrate": "node scripts/manage.mjs migrate",
+    "db:seed-demo": "node scripts/manage.mjs seed",
+    "demo:reset": "node scripts/manage.mjs reset",
+    "test": "node scripts/manage.mjs test",
+    "test:unit": "node scripts/manage.mjs unit",
+    "test:integration": "node scripts/manage.mjs integration",
+    "test:e2e": "playwright test",
+    "test:meko-live": "node scripts/manage.mjs meko-smoke",
+    "meko:discover": "node scripts/manage.mjs meko-discover",
+    "contracts": "node scripts/manage.mjs contracts",
+    "eval:stateless": "node scripts/manage.mjs eval stateless",
+    "eval:full-context": "node scripts/manage.mjs eval full-context",
+    "eval:meko": "node scripts/manage.mjs eval meko",
+    "eval:compare": "node scripts/manage.mjs eval compare",
+    "worker": "node scripts/manage.mjs worker"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "openapi-typescript": "^7.10.1",
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,490 @@
+{
+  "case_id": "888d8173-9536-4a26-bc4d-2ec2d5a84943",
+  "case_reference": "DM-0002",
+  "title": "Same item. A new session.",
+  "revision": 3,
+  "prepared_at": "2026-12-30T07:31:19.275223+00:00",
+  "purpose": "Neutral review of recorded delivery quantities; no liability or entitlement determination.",
+  "fields": {
+    "scope": {
+      "supplier_id": "S-01",
+      "item_id": "P-001",
+      "packaging_version": "V2",
+      "shipment_ref": "SND-1049",
+      "destination": "Doha / Store 04",
+      "delivery_date": "2026-12-30"
+    },
+    "dispatched": "5",
+    "dispatch_unit": "case",
+    "dispatch_source_id": "265fac23-ec63-4a99-b1a8-135702dcd98d",
+    "receipts": [
+      {
+        "event_id": "RCV-SND-1049-A",
+        "source_id": "09d0caa7-3595-421d-89ca-3017f83bec64",
+        "quantity": "60",
+        "unit": "each",
+        "semantics": "incremental",
+        "movement": "receipt",
+        "accepted": null,
+        "rejected": null,
+        "granularity": "item",
+        "shipment_ref": "SND-1049",
+        "destination": "Doha / Store 04",
+        "item_id": "P-001",
+        "reviewed": true
+      }
+    ],
+    "fields_reviewed": true
+  },
+  "result": {
+    "status": "resolved",
+    "base_unit": "each",
+    "dispatched": "60",
+    "received": "60",
+    "difference": "0",
+    "finding_ids": [
+      "F01"
+    ],
+    "findings": [
+      {
+        "id": "F01",
+        "type": "balanced",
+        "summary": "60 − 60 = 0 each. Recorded quantities only; no liability determination.",
+        "source_ids": [
+          "265fac23-ec63-4a99-b1a8-135702dcd98d",
+          "09d0caa7-3595-421d-89ca-3017f83bec64"
+        ],
+        "rule_version": "quantity/1.0",
+        "dispatched": "60",
+        "received": "60",
+        "difference": "0",
+        "unit": "each"
+      }
+    ],
+    "used_fact_ids": [
+      "60c8e3a9-e24a-41da-a965-279b10d754e6"
+    ],
+    "rejected_memories": [],
+    "unresolved": [],
+    "returns": [],
+    "rule_version": "quantity/1.0",
+    "context_state": "Fixture only",
+    "memories": [
+      {
+        "case_id": "566b595e-fd1c-4958-abd1-c797c677133c",
+        "supplier_id": "S-01",
+        "item_id": "P-001",
+        "packaging_version": "V2",
+        "from_unit": "case",
+        "to_unit": "each",
+        "factor": "12",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "source_document_version": "1f73b5ae-be0b-4a50-85f8-c4de1707a693:1",
+        "source_anchor": "PDF page 1",
+        "scope_description": "Supplier S-01, item P-001, packaging V2 per the fictional specification.",
+        "supersedes": null,
+        "fact_type": "unit_conversion",
+        "created_by": "demo-reviewer",
+        "created_at": "2026-12-30T07:31:16.333992+00:00",
+        "approval_id": "0f256c1d-0e71-4f9e-a823-6e813278e206",
+        "approved_by": "demo-approver",
+        "approved_at": "2026-12-30T07:31:16.542309+00:00",
+        "share_confirmed": true,
+        "publication": {
+          "id": "fixture:60c8e3a9-e24a-41da-a965-279b10d754e6:1",
+          "mode": "fixture",
+          "shared": true
+        },
+        "published_at": "2026-12-30T07:31:17.327332+00:00",
+        "fact_id": "60c8e3a9-e24a-41da-a965-279b10d754e6",
+        "workspace_id": "demo-north",
+        "canonical_revision": 1,
+        "status": "published",
+        "context_origin": "fixture",
+        "retrieval_session": "af3a656c-3171-4158-bf33-957b5a0da910",
+        "retrieval_reference": null
+      }
+    ],
+    "session_id": "af3a656c-3171-4158-bf33-957b5a0da910",
+    "source_revision": 2,
+    "agents": [
+      {
+        "role": "intake",
+        "output": {
+          "summary": "Supported evidence candidates parsed; human field confirmation is required.",
+          "source_ids": [
+            "265fac23-ec63-4a99-b1a8-135702dcd98d",
+            "09d0caa7-3595-421d-89ca-3017f83bec64"
+          ],
+          "fact_ids": [
+            "60c8e3a9-e24a-41da-a965-279b10d754e6"
+          ],
+          "finding_ids": [
+            "F01"
+          ],
+          "unknowns": []
+        },
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mode": "fixture"
+        },
+        "status": "succeeded"
+      },
+      {
+        "role": "reconciliation",
+        "output": {
+          "summary": "Deterministic rules checked reviewed quantities, receipt events and approved scope.",
+          "source_ids": [
+            "265fac23-ec63-4a99-b1a8-135702dcd98d",
+            "09d0caa7-3595-421d-89ca-3017f83bec64"
+          ],
+          "fact_ids": [
+            "60c8e3a9-e24a-41da-a965-279b10d754e6"
+          ],
+          "finding_ids": [
+            "F01"
+          ],
+          "unknowns": []
+        },
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mode": "fixture"
+        },
+        "status": "succeeded"
+      },
+      {
+        "role": "report",
+        "output": {
+          "summary": "This packet records the reviewed evidence and unresolved prerequisites. It does not determine fault or compensation.",
+          "source_ids": [
+            "265fac23-ec63-4a99-b1a8-135702dcd98d",
+            "09d0caa7-3595-421d-89ca-3017f83bec64"
+          ],
+          "fact_ids": [
+            "60c8e3a9-e24a-41da-a965-279b10d754e6"
+          ],
+          "finding_ids": [
+            "F01"
+          ],
+          "unknowns": []
+        },
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mode": "fixture"
+        },
+        "status": "succeeded"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "kind": "dispatch",
+      "fields": {
+        "scope": {
+          "supplier_id": "S-01",
+          "item_id": "P-001",
+          "packaging_version": "V2",
+          "shipment_ref": "SND-1049",
+          "destination": "Doha / Store 04",
+          "delivery_date": "2026-12-30"
+        },
+        "dispatched": "5",
+        "dispatch_unit": "case"
+      },
+      "anchors": [
+        {
+          "anchor": "CSV row 2 / shipment_ref",
+          "row": 2,
+          "field": "shipment_ref",
+          "quote": "SND-1049",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / destination",
+          "row": 2,
+          "field": "destination",
+          "quote": "Doha / Store 04",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / delivery_date",
+          "row": 2,
+          "field": "delivery_date",
+          "quote": "2026-12-30",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / supplier_id",
+          "row": 2,
+          "field": "supplier_id",
+          "quote": "S-01",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / item_id",
+          "row": 2,
+          "field": "item_id",
+          "quote": "P-001",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / packaging_version",
+          "row": 2,
+          "field": "packaging_version",
+          "quote": "V2",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / dispatched",
+          "row": 2,
+          "field": "dispatched",
+          "quote": "5",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        },
+        {
+          "anchor": "CSV row 2 / unit",
+          "row": 2,
+          "field": "unit",
+          "quote": "case",
+          "method": "csv/1",
+          "coordinate_system": "row-column"
+        }
+      ],
+      "text": "shipment_ref,destination,delivery_date,supplier_id,item_id,packaging_version,dispatched,unit\r\nSND-1049,Doha / Store 04,2026-12-30,S-01,P-001,V2,5,case\r\n",
+      "pages": 1,
+      "state": "succeeded",
+      "size": 155,
+      "version": "265fac23-ec63-4a99-b1a8-135702dcd98d:1",
+      "uploader": "demo-seed",
+      "processing_version": "parser/1",
+      "id": "265fac23-ec63-4a99-b1a8-135702dcd98d",
+      "filename": "SND-1049-dispatch.csv",
+      "mime": "text/csv",
+      "digest": "1c4a484f58bf4163bbbe07dc9330eba30516651098e1a71918511ca360daad72",
+      "created_at": "2026-12-30T10:31:13.160964+03:00"
+    },
+    {
+      "kind": "receipt",
+      "fields": {
+        "event_id": "RCV-SND-1049-A",
+        "source_id": "pending",
+        "quantity": "60",
+        "unit": "each",
+        "semantics": "incremental",
+        "movement": "receipt",
+        "accepted": null,
+        "rejected": null,
+        "granularity": "item",
+        "shipment_ref": "SND-1049",
+        "destination": "Doha / Store 04",
+        "item_id": "P-001",
+        "reviewed": false
+      },
+      "anchors": [
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "DM-RECEIPT/1",
+          "bbox": [
+            48.0,
+            790.0,
+            158.5,
+            807.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "event_id: RCV-SND-1049-A",
+          "bbox": [
+            48.0,
+            755.0,
+            185.5,
+            766.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "shipment_ref: SND-1049",
+          "bbox": [
+            48.0,
+            730.0,
+            174.5,
+            741.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "destination: Doha / Store 04",
+          "bbox": [
+            48.0,
+            705.0,
+            207.5,
+            716.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "item_id: P-001",
+          "bbox": [
+            48.0,
+            680.0,
+            130.5,
+            691.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "quantity: 60",
+          "bbox": [
+            48.0,
+            655.0,
+            119.5,
+            666.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "unit: each",
+          "bbox": [
+            48.0,
+            630.0,
+            108.5,
+            641.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "semantics: incremental",
+          "bbox": [
+            48.0,
+            605.0,
+            174.5,
+            616.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "movement: receipt",
+          "bbox": [
+            48.0,
+            580.0,
+            147.0,
+            591.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "accepted: unknown",
+          "bbox": [
+            48.0,
+            555.0,
+            147.0,
+            566.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "rejected: unknown",
+          "bbox": [
+            48.0,
+            530.0,
+            147.0,
+            541.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "granularity: item",
+          "bbox": [
+            48.0,
+            505.0,
+            147.0,
+            516.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        },
+        {
+          "anchor": "PDF page 1",
+          "page": 1,
+          "quote": "FICTIONAL DEMO DOCUMENT / Sandstone Supply Co. / No real shipment",
+          "bbox": [
+            48.0,
+            70.0,
+            345.0,
+            79.0
+          ],
+          "coordinate_system": "pdf-bottom-left-points",
+          "method": "pypdf/1"
+        }
+      ],
+      "text": "DM-RECEIPT/1\nevent_id: RCV-SND-1049-A\nshipment_ref: SND-1049\ndestination: Doha / Store 04\nitem_id: P-001\nquantity: 60\nunit: each\nsemantics: incremental\nmovement: receipt\naccepted: unknown\nrejected: unknown\ngranularity: item\nFICTIONAL DEMO DOCUMENT / Sandstone Supply Co. / No real shipment\n",
+      "pages": 1,
+      "state": "succeeded",
+      "size": 1708,
+      "version": "09d0caa7-3595-421d-89ca-3017f83bec64:1",
+      "uploader": "demo-seed",
+      "processing_version": "parser/1",
+      "id": "09d0caa7-3595-421d-89ca-3017f83bec64",
+      "filename": "SND-1049-receipt.pdf",
+      "mime": "application/pdf",
+      "digest": "0711dfcf261fe73ecd8c3fff1e922fca5fcf72977534ec178aae47eb428c750e",
+      "created_at": "2026-12-30T10:31:13.160964+03:00"
+    }
+  ],
+  "human_decision": {
+    "approved_by": "demo-approver",
+    "approved_at": "2026-12-30T07:31:19.277226+00:00",
+    "acknowledged_unknowns": true
+  },
+  "versions": {
+    "application": "0.1.0",
+    "rule": "quantity/1.0",
+    "parser": "DM-RECEIPT/1 + dispatch/1"
+  },
+  "snapshot_id": "843c4771-17ee-401e-84bd-569a04600a0e"
+}

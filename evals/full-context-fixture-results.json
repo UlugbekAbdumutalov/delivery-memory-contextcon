@@ -1,0 +1,84 @@
+{
+  "condition": "full-context",
+  "execution": "deterministic fixture rule exercise; no LLM calls",
+  "count": 10,
+  "correct": 10,
+  "rows": [
+    {
+      "sequence": 1,
+      "actual": "0",
+      "expected": "0",
+      "correct": true,
+      "elapsed_ms": 0.042
+    },
+    {
+      "sequence": 2,
+      "actual": "0",
+      "expected": "0",
+      "correct": true,
+      "elapsed_ms": 0.0174
+    },
+    {
+      "sequence": 3,
+      "actual": "unresolved",
+      "expected": "unresolved",
+      "correct": true,
+      "elapsed_ms": 0.0092
+    },
+    {
+      "sequence": 4,
+      "actual": "unresolved",
+      "expected": "unresolved",
+      "correct": true,
+      "elapsed_ms": 0.0083
+    },
+    {
+      "sequence": 5,
+      "actual": "unresolved",
+      "expected": "unresolved",
+      "correct": true,
+      "elapsed_ms": 0.0061
+    },
+    {
+      "sequence": 6,
+      "actual": "unresolved",
+      "expected": "unresolved",
+      "correct": true,
+      "elapsed_ms": 0.0132
+    },
+    {
+      "sequence": 7,
+      "actual": "unresolved",
+      "expected": "unresolved",
+      "correct": true,
+      "elapsed_ms": 0.0058
+    },
+    {
+      "sequence": 8,
+      "actual": "12",
+      "expected": "12",
+      "correct": true,
+      "elapsed_ms": 0.0126
+    },
+    {
+      "sequence": 9,
+      "actual": "0",
+      "expected": "0",
+      "correct": true,
+      "elapsed_ms": 0.0127
+    },
+    {
+      "sequence": 10,
+      "actual": "unresolved",
+      "expected": "unresolved",
+      "correct": true,
+      "elapsed_ms": 0.0077
+    }
+  ],
+  "measured_at": "2026-12-30T07:14:24.378310+00:00",
+  "application_llm_tokens": 0,
+  "mcp_calls": 0,
+  "total_system_tokens": "not measured",
+  "cost": "not measured",
+  "model_benchmark": false
+}

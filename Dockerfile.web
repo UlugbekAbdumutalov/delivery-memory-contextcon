@@ -1,0 +1,13 @@
+FROM node:24-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/web/package.json ./apps/web/package.json
+RUN npm ci --no-fund --no-audit
+COPY apps/web ./apps/web
+COPY packages/contracts ./packages/contracts
+ENV API_URL=http://api:8000
+RUN npm run build
+ENV NODE_ENV=production API_URL=http://api:8000
+USER node
+EXPOSE 3000
+CMD ["node","node_modules/next/dist/bin/next","start","apps/web","--hostname","0.0.0.0"]

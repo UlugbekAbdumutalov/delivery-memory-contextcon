@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: delivery_memory
+      POSTGRES_USER: delivery
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local database password in .env}
+    ports: ["127.0.0.1:55437:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U delivery -d delivery_memory"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://delivery:${POSTGRES_PASSWORD}@postgres:5432/delivery_memory
+      STORAGE_PATH: /app/.data/objects
+    command:
+      [
+        "sh",
+        "-c",
+        "python -m alembic upgrade head && python -m delivery.cli seed",
+      ]
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes: ["objects:/app/.data/objects"]
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://delivery:${POSTGRES_PASSWORD}@postgres:5432/delivery_memory
+      STORAGE_PATH: /app/.data/objects
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: ["objects:/app/.data/objects"]
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://delivery:${POSTGRES_PASSWORD}@postgres:5432/delivery_memory
+      STORAGE_PATH: /app/.data/objects
+    command: ["python", "-m", "delivery.worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: ["objects:/app/.data/objects"]
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  postgres:
+  objects:
