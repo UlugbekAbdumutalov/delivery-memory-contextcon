@@ -5,7 +5,7 @@
 - [x] Persistent fixture context with clear fixture labels and stale-scope checks.
 - [x] Original fictional source inputs and MIT license.
 - [x] Native Windows setup exercised; Docker files supplied.
-- [ ] Direct user approval for private GitHub creation/push and verified remote SHA.
+- [x] Direct user approval for private GitHub creation/synchronization and verified matching remote/local commit/tree.
 - [ ] Authenticated live Meko discovery; reconcile actual schemas/response shapes.
 - [ ] Human-approved live promotion and fresh-role retrieval after restart.
 - [ ] Separate-member promotion visibility test if claiming multi-user sharing.

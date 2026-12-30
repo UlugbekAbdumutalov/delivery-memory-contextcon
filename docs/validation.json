@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-30",
+  "environment": "Windows, task-local Python 3.12 and PostgreSQL 16.14, Node 24.15, Chrome",
+  "unit_tests": {"passed": 54},
+  "complete_python_suite": {"passed": 71, "integration_tests": 17, "warnings": ["Starlette TestClient recommends httpx2; pinned httpx compatibility tests pass."]},
+  "browser_workflows": {"passed": 3, "fresh_fixture_reset": true, "mobile_width": 390},
+  "production_build": "passed",
+  "generated_contracts": "passed",
+  "fixture_backend_restart_recall": "passed; see fixture-restart-check.json",
+  "approved_sample_exports": "submission/examples/fixture-evidence-packet.pdf and .json",
+  "configured_secret_scan": "passed for staged source; .env and runtime data excluded",
+  "fixture_rule_exercise": {"stateless_correct": 6, "full_context_correct": 10, "tasks_each": 10, "live_model_benchmark": false},
+  "live_meko_calls": 0,
+  "live_application_model_calls": 0,
+  "live_integration": "blocked: credentials and dedicated datapack not configured",
+  "docker_validation": "not run; Docker unavailable",
+  "public_deployment": "not performed",
+  "submission": "not performed"
+}

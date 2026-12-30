@@ -3,4 +3,5 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.csv binary
 docs/THIRD_PARTY_* -whitespace

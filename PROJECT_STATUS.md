@@ -2,7 +2,7 @@
 
 **Working local synthetic-data MVP; live contest integration is still pending.**
 
-Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon — verified owner `UlugbekAbdumutalov`, **private**. Direct user approval to create and synchronize this repository was received in chat. The earlier delivery-evidence repository was not changed. MIT bootstrap commit: `691aa30c881a429ee4220cc019fdc9f9e2e4a257`. Full-source synchronization is being prepared through the connected GitHub tools; the local Git credential helper has no usable sign-in.
+Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon — verified owner `UlugbekAbdumutalov`, **private**. Direct user approval to create and synchronize this repository was received in chat. The earlier delivery-evidence repository was not changed. Full MVP commit `6ac240f64b7753479d9e0f9335fbca01fa0b1677` was synchronized through the authenticated GitHub connector, its tree matched all reviewed local files, and the identical Git objects were imported into the local checkout. This handoff-status update follows that verified implementation commit; use `git rev-parse HEAD` or GitHub main for the final head. CLI Git credentials remain unconfigured; future connector synchronization can continue without exposing a token.
 
 ## Implemented and exercised
 
@@ -44,4 +44,4 @@ The fixture scores are intentionally constructed rule checks, **not** model accu
 
 ## Resume
 
-Use the sibling `Start-Delivery-Memory.ps1` launcher on this workstation, or README setup on another machine. Open http://127.0.0.1:3000. `.env`, dependencies, database files and private originals are ignored by Git. The database and virtual environment are task-local, preserving unrelated resources. Read `docs/meko-capabilities.md` before enabling live mode.
+Use the sibling `Start-Delivery-Memory.ps1` launcher on this workstation, or README setup on another machine. Open http://127.0.0.1:3000. The local fictional dataset was reset after validation so the first case starts unresolved; historical test receipts and genuine example packets remain in `docs` and `submission/examples`. `.env`, dependencies, database files and private originals are ignored by Git. The database and virtual environment are task-local, preserving unrelated resources. Read `docs/meko-capabilities.md` before enabling live mode.
