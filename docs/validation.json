@@ -1,15 +1,42 @@
 {
   "date": "2026-12-30",
   "environment": "Windows, task-local Python 3.12 and PostgreSQL 16.14, Node 24.15, Chrome",
-  "unit_tests": {"passed": 54},
-  "complete_python_suite": {"passed": 71, "integration_tests": 17, "warnings": ["Starlette TestClient recommends httpx2; pinned httpx compatibility tests pass."]},
-  "browser_workflows": {"passed": 3, "fresh_fixture_reset": true, "mobile_width": 390},
+  "unit_tests": { "passed": 54 },
+  "complete_python_suite": {
+    "passed": 71,
+    "integration_tests": 17,
+    "warnings": [
+      "Starlette TestClient recommends httpx2; pinned httpx compatibility tests pass."
+    ]
+  },
+  "browser_workflows": {
+    "passed": 3,
+    "fresh_fixture_reset": true,
+    "mobile_width": 390
+  },
   "production_build": "passed",
+  "dark_redesign": {
+    "reference_inspected": "ContextCon themes page, rendered browser",
+    "unit_tests_passed": 54,
+    "postgresql_tests_passed": 17,
+    "browser_workflows_passed": 3,
+    "fonts": "self-hosted OFL-1.1 Inter Variable and Space Grotesk Variable",
+    "mobile_width": 390,
+    "case_views": ["cards", "table"],
+    "task_clarity": "Direct delivery-quantity goal, three-step guide, recorded sent/receipt values and review-first primary action",
+    "case_navigation": ["1 Review", "2 Compare", "3 Export"],
+    "checks_rerun_after_simplification": true
+  },
   "generated_contracts": "passed",
   "fixture_backend_restart_recall": "passed; see fixture-restart-check.json",
   "approved_sample_exports": "submission/examples/fixture-evidence-packet.pdf and .json",
   "configured_secret_scan": "passed for staged source; .env and runtime data excluded",
-  "fixture_rule_exercise": {"stateless_correct": 6, "full_context_correct": 10, "tasks_each": 10, "live_model_benchmark": false},
+  "fixture_rule_exercise": {
+    "stateless_correct": 6,
+    "full_context_correct": 10,
+    "tasks_each": 10,
+    "live_model_benchmark": false
+  },
   "live_meko_calls": 0,
   "live_application_model_calls": 0,
   "live_integration": "blocked: credentials and dedicated datapack not configured",

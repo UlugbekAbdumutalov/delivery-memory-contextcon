@@ -7,6 +7,8 @@ Original Delivery Memory code and synthetic fixtures are MIT licensed. Dependenc
 | @babel/code-frame | 7.29.20 | MIT |
 | @babel/helper-validator-identifier | 7.29.20 | MIT |
 | @emnapi/runtime | 1.11.3 | MIT |
+| @fontsource-variable/inter | 6.0.1 | OFL-1.1 |
+| @fontsource-variable/space-grotesk | 6.0.1 | OFL-1.1 |
 | @img/colour | 1.1.0 | MIT |
 | @img/sharp-wasm32 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later AND MIT |
 | @img/sharp-win32-x64 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later |

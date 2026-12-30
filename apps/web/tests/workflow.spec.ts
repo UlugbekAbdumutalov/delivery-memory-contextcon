@@ -7,6 +7,12 @@ async function enter(page: Page) {
   await expect(
     page.getByRole("heading", { name: /^Investigations/, level: 1 }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Do the delivery quantities match?" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "How a review works" }),
+  ).toBeVisible();
 }
 async function open(page: Page, title: string) {
   await page.getByRole("button", { name: new RegExp(title) }).click();
@@ -16,7 +22,7 @@ async function open(page: Page, title: string) {
 }
 async function review(page: Page) {
   await page
-    .getByRole("button", { name: "Confirm fields & shipment links" })
+    .getByRole("button", { name: "Review evidence", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog
@@ -39,7 +45,9 @@ test("governed conversion persists and is reused only within scope", async ({
   await enter(page);
   await open(page, "The first packaging question");
   await review(page);
-  await page.getByRole("button", { name: "Reconcile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Compare quantities", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Insufficient evidence to compare" }),
   ).toBeVisible();
@@ -78,14 +86,16 @@ test("governed conversion persists and is reused only within scope", async ({
   await page.getByRole("button", { name: "Investigations" }).click();
   await open(page, "Same item. A new session.");
   await review(page);
-  await page.getByRole("button", { name: "Reconcile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Compare quantities", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "No recorded quantity difference" }),
   ).toBeVisible();
   await expect(
     page.getByText("PERSISTENT FIXTURE RECALL", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Packet", exact: true }).click();
+  await page.getByRole("button", { name: "3 Export", exact: true }).click();
   await page
     .getByLabel("I acknowledge the unresolved facts listed in this packet.")
     .check();
@@ -102,7 +112,9 @@ test("governed conversion persists and is reused only within scope", async ({
   await page.getByRole("button", { name: "All investigations" }).click();
   await open(page, "Another supplier, another pack");
   await review(page);
-  await page.getByRole("button", { name: "Reconcile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Compare quantities", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Insufficient evidence to compare" }),
   ).toBeVisible();
@@ -117,7 +129,9 @@ test("partial receipt import completes exact totals and duplicate bytes do not r
   await enter(page);
   await open(page, "A delivery in two parts");
   await review(page);
-  await page.getByRole("button", { name: "Reconcile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Compare quantities", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", {
       name: "Recorded quantity difference",
@@ -130,7 +144,7 @@ test("partial receipt import completes exact totals and duplicate bytes do not r
     .setInputFiles(resolve("fixtures/files/receipt-2.pdf"));
   await page.getByRole("button", { name: "Queue extraction" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await page.getByRole("button", { name: /^Evidence/ }).click();
+  await page.getByRole("button", { name: /^1 Review/ }).click();
   await expect(page.getByText("RCV-1051-B", { exact: true })).toBeVisible({
     timeout: 15000,
   });
@@ -143,7 +157,9 @@ test("partial receipt import completes exact totals and duplicate bytes do not r
   const checks = page.getByRole("dialog").getByRole("checkbox");
   for (let i = 0; i < (await checks.count()); i++) await checks.nth(i).check();
   await page.getByRole("button", { name: "Save reviewed revision" }).click();
-  await page.getByRole("button", { name: "Reconcile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Compare quantities", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "No recorded quantity difference" }),
   ).toBeVisible();
@@ -155,20 +171,26 @@ test("partial receipt import completes exact totals and duplicate bytes do not r
   await expect(page.getByRole("status")).toContainText(
     "Identical bytes already linked",
   );
-  await page.getByRole("button", { name: /^Evidence/ }).click();
+  await page.getByRole("button", { name: /^1 Review/ }).click();
   await expect(page.getByText("RCV-1051-B", { exact: true })).toHaveCount(1);
 });
 
 test("desk search, mobile layout and tenant isolation", async ({ page }) => {
   await enter(page);
   await page.getByLabel("Search investigations").fill("S-02");
+  await expect(page.locator(".investigation-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Table view", exact: true }).click();
   await expect(page.locator(".case-table tbody tr")).toHaveCount(1);
+  await page.getByRole("button", { name: "Card view", exact: true }).click();
   await page.getByLabel("Search investigations").clear();
   await page.screenshot({
     path: resolve("docs/screenshots/operations-desk.png"),
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole("button", { name: "Approved", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

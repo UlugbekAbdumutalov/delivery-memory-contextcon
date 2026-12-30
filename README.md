@@ -2,6 +2,8 @@
 
 A working local operations desk for source-linked delivery quantity investigations. Review dispatch and receipt fields, reconcile exact quantities, govern reusable packaging facts, and approve immutable PDF/JSON review packets.
 
+The dark interface puts the task first: **add documents → review quantities → export a packet**. Case cards show recorded sent/receipt values, and numbered Review / Compare / Export tabs guide the case workflow. Its original identity takes visual cues from ContextCon; see `docs/design.md`.
+
 **Status: local synthetic-data MVP.** Live Meko and model calls have not been verified. This is not yet a contest-complete or production-ready entry. See `PROJECT_STATUS.md` for evidence and blockers.
 
 ![Operations desk](docs/screenshots/operations-desk.png)
@@ -44,12 +46,12 @@ Copy `.env.example` to `.env`, set a random `SESSION_SECRET` (32+ characters), a
 
 ## Try the four cases
 
-1. **The first packaging question:** confirm dispatch/receipt fields, reconcile, and observe an unknown case/each relationship. The specification is a separate source. Propose factor `12`, supplier `S-01`, item `P-001`, packaging `V2`, valid `2026-01-01`–`2027-12-31`.
+1. **The first packaging question:** select Review evidence, confirm dispatch/receipt fields, then Compare quantities. Observe an unknown case/each relationship. The specification is a separate source. Propose factor `12`, supplier `S-01`, item `P-001`, packaging `V2`, valid `2026-01-01`–`2027-12-31`.
 2. Switch to **Approver**, open Shared knowledge and confirm the source, exact scope, team visibility and promotion. The worker persists fixture context. Refresh until the actual status says **published · fixture**.
 3. **Same item. A new session:** confirm fields and reconcile. Inspect the persistent fixture recall and underlying source. Restart services and reconcile again to see persistence; no process-global object supplies the fact.
 4. **Another supplier, another pack:** confirm fields, reconcile, and observe rejection of supplier S-01's mapping for supplier S-02.
 5. **A delivery in two parts:** review 20 dispatched versus 18 received. Import `fixtures/files/receipt-2.pdf`, confirm the second incremental event, and reconcile to zero difference. Re-upload the same bytes: no additional event is created.
-6. In Packet, acknowledge unresolved facts when applicable and approve the exact revision. Download PDF and JSON from its immutable snapshot. Editing fields reopens the case; earlier snapshots stay unchanged.
+6. In 3 Export, acknowledge unresolved facts when applicable and approve the exact revision. Download PDF and JSON from its immutable snapshot. Editing fields reopens the case; earlier snapshots stay unchanged.
 
 ## Commands
 

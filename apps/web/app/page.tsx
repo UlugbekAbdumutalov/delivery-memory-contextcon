@@ -37,12 +37,31 @@ import {
   PanelLeftClose,
   Play,
   RefreshCw,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 import type { Case, Doc, Fact, Fields, Session, User } from "../lib/types";
 import type { RevisionInput } from "../lib/api-contracts";
+import { EvidenceGraph, MemoryGlyph } from "../lib/identity";
 
 const readable = (value: string) => value.replaceAll("_", " ");
 const units = ["case", "each", "carton", "pallet", "kg"];
+const pluralUnits: Record<string, string> = {
+  case: "cases",
+  carton: "cartons",
+  pallet: "pallets",
+};
+const tabLabels: Record<string, string> = {
+  Evidence: "1 Review",
+  Reconciliation: "2 Compare",
+  Packet: "3 Export",
+  Activity: "Activity",
+};
+const quantityLabel = (quantity: string | null, unit: string) => {
+  if (quantity === null) return "Unknown";
+  const label = quantity === "1" ? unit : pluralUnits[unit] || unit;
+  return `${quantity} ${label}`;
+};
 const badges: Record<string, string> = {
   draft: "neutral",
   processing: "neutral",
@@ -62,6 +81,27 @@ function Badge({ value, label }: { value: string; label?: string }) {
       {label || readable(value)}
     </span>
   );
+}
+function CaseStatus({ value }: { value: Case }) {
+  if (value.approval) return <Badge value="approved" label="Packet approved" />;
+  if (value.result?.status === "insufficient_evidence")
+    return <Badge value="needs_review" label="Needs more evidence" />;
+  if (value.result?.status === "resolved") {
+    const balanced = value.result.findings.some((f) => f.type === "balanced");
+    return (
+      <Badge
+        value={balanced ? "approved" : "needs_review"}
+        label={balanced ? "Quantities match" : "Difference recorded"}
+      />
+    );
+  }
+  const labels: Record<string, string> = {
+    draft: "Add documents",
+    processing: "Reading documents",
+    needs_review: "Review fields",
+    reopened: "Review updated fields",
+  };
+  return <Badge value={value.state} label={labels[value.state]} />;
 }
 function Empty({ title, detail }: { title: string; detail: string }) {
   return (
@@ -120,6 +160,7 @@ export default function Desk() {
     [selected, setSelected] = useState(""),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all");
+  const [caseView, setCaseView] = useState<"cards" | "table">("cards");
   const [busy, setBusy] = useState(false),
     [boot, setBoot] = useState(true),
     [error, setError] = useState(""),
@@ -220,6 +261,9 @@ export default function Desk() {
     const timer = setTimeout(() => setNotice(""), 6000);
     return () => clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [current?.id, nav]);
   async function action(fn: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -293,6 +337,10 @@ export default function Desk() {
     ["needs_review", "reopened", "processing"].includes(c.state),
   ).length;
   const published = facts.filter((f) => f.status === "published").length;
+  const needsFieldReview =
+    !!current &&
+    (!current.fields.fields_reviewed ||
+      current.fields.receipts.some((r) => !r.reviewed));
 
   if (boot)
     return (
@@ -306,22 +354,23 @@ export default function Desk() {
         <div className="welcome-art">
           <div className="brand">
             <span className="brand-mark">
-              <Layers3 size={24} />
+              <MemoryGlyph />
             </span>
             Delivery Memory
           </div>
           <div className="welcome-copy">
-            <span className="eyebrow">EVIDENCE FIRST. MEMORY THAT LASTS.</span>
+            <span className="eyebrow">
+              DELIVERY REVIEWS FOR OPERATIONS TEAMS
+            </span>
             <h1>
-              Every delivery
+              Check what was sent.
               <br />
-              has a paper trail.
-              <br />
-              <em>Make it add up.</em>
+              <em>See what arrived.</em>
             </h1>
             <p>
-              Bring the documents together. Review what the evidence supports.
-              Carry approved knowledge into the next investigation.
+              Compare dispatch records with delivery receipts. Review any
+              quantity differences, then export a packet with the supporting
+              evidence.
             </p>
             <div className="welcome-line">
               <FileText />
@@ -330,15 +379,16 @@ export default function Desk() {
               <ShieldCheck />
               <span>Human-approved knowledge</span>
             </div>
+            <EvidenceGraph />
           </div>
           <small>CONTEXTCON 2027 · DELIVERY MEMORY</small>
         </div>
         <section className="welcome-form">
           <span className="eyebrow">YOUR OPERATIONS DESK</span>
-          <h2>A little context goes a long way.</h2>
+          <h2>Start with a sample delivery.</h2>
           <p>
-            Explore four fictional deliveries at Sandstone Supply Co. Review
-            evidence, approve a packaging fact, then open a new case.
+            Four fictional cases are ready to explore. Open a case, confirm its
+            documents, and check whether the recorded quantities match.
           </p>
           <div className="mode-callout">
             <Info size={18} />
@@ -375,6 +425,7 @@ export default function Desk() {
       <aside className="sidebar">
         <a
           className="brand"
+          aria-label="Delivery Memory home"
           href="#"
           onClick={(e) => {
             e.preventDefault();
@@ -383,7 +434,7 @@ export default function Desk() {
           }}
         >
           <span className="brand-mark">
-            <Layers3 size={22} />
+            <MemoryGlyph />
           </span>
           <span>
             Delivery
@@ -535,18 +586,61 @@ export default function Desk() {
         <main className="content" aria-busy={busy}>
           {nav === "cases" && !current && (
             <>
+              <section
+                className="desk-hero"
+                aria-label="What Delivery Memory does"
+              >
+                <div className="hero-copy">
+                  <span className="eyebrow">
+                    DELIVERY MEMORY / EVIDENCE-BASED DELIVERY REVIEWS
+                  </span>
+                  <h2>
+                    Do the delivery
+                    <br />
+                    <span>quantities match?</span>
+                  </h2>
+                  <p>
+                    Compare dispatch records with delivery receipts. Review the
+                    differences, then export a packet linked to the evidence.
+                  </p>
+                </div>
+                <ol className="review-guide" aria-label="How a review works">
+                  <li>
+                    <span className="guide-number">01</span>
+                    <div>
+                      <strong>Add documents</strong>
+                      <p>Dispatch record and delivery receipts</p>
+                    </div>
+                    <FileText size={18} />
+                  </li>
+                  <li>
+                    <span className="guide-number">02</span>
+                    <div>
+                      <strong>Review quantities</strong>
+                      <p>Confirm fields, units and any difference</p>
+                    </div>
+                    <ClipboardCheck size={18} />
+                  </li>
+                  <li>
+                    <span className="guide-number">03</span>
+                    <div>
+                      <strong>Export a packet</strong>
+                      <p>Approve the review and keep its sources</p>
+                    </div>
+                    <ArrowDownToLine size={18} />
+                  </li>
+                </ol>
+              </section>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">THE OPERATIONS DESK</span>
+                  <span className="eyebrow">YOUR DELIVERY CASES</span>
                   <h1>
                     Investigations
                     <span className="heading-count">
                       {cases.length.toString().padStart(2, "0")}
                     </span>
                   </h1>
-                  <p>
-                    One place for the evidence. A clear record of what adds up.
-                  </p>
+                  <p>Open a case to review its documents and quantities.</p>
                 </div>
                 <button
                   className="btn primary"
@@ -556,45 +650,16 @@ export default function Desk() {
                   New investigation
                 </button>
               </div>
-              <div className="metric-grid">
-                <div className="metric">
-                  <span>
-                    Open investigations
-                    <FolderOpen size={17} />
-                  </span>
-                  <strong>{cases.length.toString().padStart(2, "0")}</strong>
-                  <small>Fictional delivery cases</small>
-                </div>
-                <div className="metric">
-                  <span>
-                    Needs a human review
-                    <ClipboardCheck size={17} />
-                  </span>
-                  <strong>
-                    {pending.toString().padStart(2, "0")}
-                    <span className="tiny amber-text">
-                      {pending ? "ACTION NEEDED" : "UP TO DATE"}
-                    </span>
-                  </strong>
-                  <small>Confirm fields, links and units</small>
-                </div>
-                <div className="metric">
-                  <span>
-                    Approved shared facts
-                    <BookOpen size={17} />
-                  </span>
-                  <strong>
-                    {published.toString().padStart(2, "0")}
-                    <span className="tiny teal-text">
-                      {session.context_mode === "fixture"
-                        ? "FIXTURE STORE"
-                        : "CONTEXT STORE"}
-                    </span>
-                  </strong>
-                  <small>Reusable within their approved scope</small>
-                </div>
+              <div className="desk-summary">
+                <span>
+                  <span className="status-dot amber-text" />
+                  {pending} awaiting field review
+                </span>
+                <span>{published} approved packaging mappings</span>
               </div>
-              <section className="panel case-panel">
+              <section
+                className={`panel case-panel ${caseView === "cards" ? "card-view" : ""}`}
+              >
                 <div className="panel-toolbar">
                   <div className="segmented">
                     <button
@@ -625,75 +690,161 @@ export default function Desk() {
                       onChange={(e) => setQuery(e.target.value)}
                     />
                   </div>
+                  <div
+                    className="view-switch"
+                    aria-label="Investigation layout"
+                  >
+                    <button
+                      aria-label="Card view"
+                      aria-pressed={caseView === "cards"}
+                      onClick={() => setCaseView("cards")}
+                    >
+                      <LayoutGrid size={16} />
+                    </button>
+                    <button
+                      aria-label="Table view"
+                      aria-pressed={caseView === "table"}
+                      onClick={() => setCaseView("table")}
+                    >
+                      <List size={17} />
+                    </button>
+                  </div>
                 </div>
-                <div className="table-scroll">
-                  <table className="case-table">
-                    <thead>
-                      <tr>
-                        <th>INVESTIGATION</th>
-                        <th>SHIPMENT / SUPPLIER</th>
-                        <th>EVIDENCE</th>
-                        <th>STATUS</th>
-                        <th>REVISION</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filtered.map((c) => (
-                        <tr key={c.id} onClick={() => openCase(c.id)}>
-                          <td>
-                            <button
-                              className="case-name"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openCase(c.id);
-                              }}
-                            >
-                              <span className="file-tile">
-                                <Files size={20} />
-                              </span>
-                              <span>
-                                <span className="mono reference">
-                                  {c.reference}
-                                </span>
-                                <strong>{c.title}</strong>
-                              </span>
-                            </button>
-                          </td>
-                          <td>
+                {caseView === "cards" ? (
+                  <div className="investigation-grid">
+                    {filtered.map((c) => (
+                      <button
+                        className="investigation-card"
+                        key={c.id}
+                        onClick={() => openCase(c.id)}
+                        aria-label={`${c.reference}: ${c.title}`}
+                      >
+                        <div className="investigation-card-top">
+                          <span className="case-ordinal">
+                            {c.reference.slice(-2)}
+                          </span>
+                          <span className="mono">{c.reference}</span>
+                          <ArrowUpRight size={18} />
+                        </div>
+                        <div className="investigation-card-body">
+                          <h3>{c.title}</h3>
+                          <p>
+                            {c.fields.scope.destination}
+                            <br />
                             <span className="mono">
                               {c.fields.scope.shipment_ref}
                             </span>
-                            <small>
-                              {c.fields.scope.supplier_id}{" "}
-                              <span className="dot-separator">·</span>{" "}
-                              {c.fields.scope.destination}
-                            </small>
-                          </td>
-                          <td>
-                            <span className="evidence-count">
-                              <FileText size={15} />
-                              {c.source_count} documents
-                            </span>
-                            <small>
-                              {c.fields.scope.item_id} · packaging{" "}
-                              {c.fields.scope.packaging_version}
-                            </small>
-                          </td>
-                          <td>
-                            <Badge value={c.state} />
-                          </td>
-                          <td className="mono muted">
-                            r{c.revision.toString().padStart(2, "0")}
-                          </td>
-                          <td>
-                            <ArrowUpRight size={17} className="muted" />
-                          </td>
+                          </p>
+                          <div className="case-quantities">
+                            <div>
+                              <span>Sent</span>
+                              <strong>
+                                {quantityLabel(
+                                  c.fields.dispatched,
+                                  c.fields.dispatch_unit,
+                                )}
+                              </strong>
+                            </div>
+                            <ArrowRight size={14} />
+                            <div>
+                              <span>Receipt</span>
+                              <strong>
+                                {c.fields.receipts.length === 1
+                                  ? quantityLabel(
+                                      c.fields.receipts[0].quantity,
+                                      c.fields.receipts[0].unit,
+                                    )
+                                  : `${c.fields.receipts.length} events`}
+                              </strong>
+                            </div>
+                          </div>
+                          <span className="candidate-note">
+                            {c.fields.fields_reviewed &&
+                            c.fields.receipts.every((r) => r.reviewed)
+                              ? "Source-linked reviewed values"
+                              : "Recorded values · needs field review"}
+                          </span>
+                        </div>
+                        <div className="investigation-card-bottom">
+                          <CaseStatus value={c} />
+                          <span className="evidence-count">
+                            <FileText size={13} />
+                            {c.source_count} docs
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="table-scroll">
+                    <table className="case-table">
+                      <thead>
+                        <tr>
+                          <th>INVESTIGATION</th>
+                          <th>SHIPMENT / SUPPLIER</th>
+                          <th>EVIDENCE</th>
+                          <th>STATUS</th>
+                          <th>REVISION</th>
+                          <th />
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {filtered.map((c) => (
+                          <tr key={c.id} onClick={() => openCase(c.id)}>
+                            <td>
+                              <button
+                                className="case-name"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openCase(c.id);
+                                }}
+                              >
+                                <span className="file-tile">
+                                  <Files size={20} />
+                                </span>
+                                <span>
+                                  <span className="mono reference">
+                                    {c.reference}
+                                  </span>
+                                  <strong>{c.title}</strong>
+                                </span>
+                              </button>
+                            </td>
+                            <td>
+                              <span className="mono">
+                                {c.fields.scope.shipment_ref}
+                              </span>
+                              <small>
+                                {c.fields.scope.supplier_id}{" "}
+                                <span className="dot-separator">·</span>{" "}
+                                {c.fields.scope.destination}
+                              </small>
+                            </td>
+                            <td>
+                              <span className="evidence-count">
+                                <FileText size={15} />
+                                {c.source_count} documents
+                              </span>
+                              <small>
+                                {c.fields.scope.item_id} · packaging{" "}
+                                {c.fields.scope.packaging_version}
+                              </small>
+                            </td>
+                            <td>
+                              <CaseStatus value={c} />
+                            </td>
+                            <td className="mono muted">
+                              r{c.revision.toString().padStart(2, "0")}
+                            </td>
+                            <td>
+                              <ArrowUpRight size={17} className="muted" />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 {!filtered.length && (
                   <Empty
                     title="No investigations here yet"
@@ -710,25 +861,17 @@ export default function Desk() {
                   </span>
                 </div>
               </section>
-              <div className="desk-note">
-                <div className="note-icon">
-                  <BookOpen size={21} />
-                </div>
-                <div>
-                  <span className="eyebrow">
-                    THE NEXT CASE DOESN’T HAVE TO START FROM ZERO
-                  </span>
-                  <h3>Review it once. Reuse it carefully.</h3>
-                  <p>
-                    Approve a supplier’s packaging specification, then see
-                    exactly where that knowledge applies—and where it doesn’t.
-                  </p>
-                </div>
+              <div className="mapping-note">
+                <BookOpen size={18} />
+                <p>
+                  Approved packaging mappings help compare cases, cartons and
+                  individual items.
+                </p>
                 <button
                   className="text-btn"
                   onClick={() => setNav("knowledge")}
                 >
-                  Explore shared knowledge <ArrowRight size={16} />
+                  View shared knowledge <ArrowRight size={14} />
                 </button>
               </div>
               <div className="footnote">
@@ -749,7 +892,7 @@ export default function Desk() {
                   <div className="case-kicker">
                     <span className="mono">{current.reference}</span>
                     <span>/</span>
-                    <Badge value={current.state} />
+                    <CaseStatus value={current} />
                     <span className="mono muted">
                       REV {current.revision.toString().padStart(2, "0")}
                     </span>
@@ -766,23 +909,51 @@ export default function Desk() {
                   </p>
                 </div>
                 <div className="actions">
-                  <button className="btn" onClick={() => setModal("upload")}>
-                    <Upload size={15} />
-                    Add evidence
-                  </button>
+                  {current.sources.length > 0 && (
+                    <button className="btn" onClick={() => setModal("upload")}>
+                      <Upload size={15} />
+                      Add evidence
+                    </button>
+                  )}
                   <button
                     className="btn primary"
                     disabled={busy}
-                    onClick={reconcile}
+                    onClick={() =>
+                      !current.sources.length
+                        ? setModal("upload")
+                        : needsFieldReview
+                          ? setModal("edit")
+                          : reconcile()
+                    }
                   >
                     {busy ? (
                       <LoaderCircle size={15} className="spin" />
                     ) : (
                       <GitBranch size={15} />
                     )}
-                    Reconcile
+                    {!current.sources.length
+                      ? "Add documents"
+                      : needsFieldReview
+                        ? "Review evidence"
+                        : "Compare quantities"}
                   </button>
                 </div>
+              </div>
+              <div className="next-action">
+                <Info size={15} />
+                <span>
+                  {!current.sources.length
+                    ? "Start by adding a dispatch CSV and a supported delivery receipt PDF."
+                    : needsFieldReview
+                      ? "Next: check the extracted quantities and shipment links against the original documents."
+                      : current.approval
+                        ? "This packet revision is approved. Open Export packet to download it."
+                        : current.result?.status === "insufficient_evidence"
+                          ? "Some evidence is still missing. Review the findings before drawing a quantity conclusion."
+                          : current.result
+                            ? "Comparison saved. Review the findings, then approve and export the packet."
+                            : "Fields confirmed. Compare quantities to check for differences or missing evidence."}
+                </span>
               </div>
               <div className="case-context">
                 <span>
@@ -817,7 +988,7 @@ export default function Desk() {
                       className={tab === t ? "active" : ""}
                       onClick={() => setTab(t)}
                     >
-                      {t}
+                      {tabLabels[t]}
                       {t === "Evidence" && (
                         <small>{current.sources.length}</small>
                       )}
@@ -1129,7 +1300,7 @@ export default function Desk() {
                             className="text-btn card-link"
                             onClick={() => setTab("Reconciliation")}
                           >
-                            Inspect the reconciliation <ArrowRight size={14} />
+                            View quantity findings <ArrowRight size={14} />
                           </button>
                         </>
                       ) : (
@@ -1138,17 +1309,29 @@ export default function Desk() {
                             BEFORE YOU COMPARE
                           </span>
                           <h3>
-                            Does a case mean
-                            <br />
-                            the same thing as an each?
+                            {current.fields.receipts.some(
+                              (r) => r.unit !== current.fields.dispatch_unit,
+                            )
+                              ? "Can these units be compared?"
+                              : "Do these receipts add up?"}
                           </h3>
                           <p>
-                            Confirm the source fields, then check for an
-                            approved conversion scoped to this supplier, item
-                            and packaging version.
+                            {current.fields.receipts.some(
+                              (r) => r.unit !== current.fields.dispatch_unit,
+                            )
+                              ? "Different units need an approved packaging mapping for this supplier, item and date. Confirm the source fields first."
+                              : "Confirm each receipt is a separate physical delivery event. Re-uploading the same document will not add another receipt."}
                           </p>
-                          <button className="text-btn" onClick={reconcile}>
-                            Run reconciliation <ArrowRight size={14} />
+                          <button
+                            className="text-btn"
+                            onClick={() =>
+                              needsFieldReview ? setModal("edit") : reconcile()
+                            }
+                          >
+                            {needsFieldReview
+                              ? "Review fields first"
+                              : "Compare these quantities"}{" "}
+                            <ArrowRight size={14} />
                           </button>
                         </div>
                       )}
@@ -1204,7 +1387,9 @@ export default function Desk() {
                         </span>
                         <h2>
                           {current.result.status === "resolved"
-                            ? current.result.difference === "0"
+                            ? current.result.findings.some(
+                                (f) => f.type === "balanced",
+                              )
                               ? "No recorded quantity difference"
                               : "Recorded quantity difference"
                             : "Insufficient evidence to compare"}

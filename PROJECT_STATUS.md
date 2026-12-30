@@ -2,6 +2,10 @@
 
 **Working local synthetic-data MVP; live contest integration is still pending.**
 
+The interface now uses an original dark identity informed by the rendered ContextCon themes page: near-black surfaces, violet controls, mint labels, self-hosted Inter/Space Grotesk, a bespoke evidence-map SVG and numbered investigation cards with a table-view option. The review workflow, fixture labels and approval gates remain intact. See `docs/design.md`.
+
+The final layout puts the operational goal ahead of branding: a direct delivery-quantity question, a short Add documents / Review quantities / Export packet guide, and source-backed sent/receipt previews on each case. Large metric panels and the repeated desk illustration were removed. The case's primary action guides field review before comparison, with consistent outcome labels and numbered Review / Compare / Export tabs.
+
 Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon — verified owner `UlugbekAbdumutalov`, **private**. Direct user approval to create and synchronize this repository was received in chat. The earlier delivery-evidence repository was not changed. Full MVP commit `6ac240f64b7753479d9e0f9335fbca01fa0b1677` was synchronized through the authenticated GitHub connector, its tree matched all reviewed local files, and the identical Git objects were imported into the local checkout. This handoff-status update follows that verified implementation commit; use `git rev-parse HEAD` or GitHub main for the final head. CLI Git credentials remain unconfigured; future connector synchronization can continue without exposing a token.
 
 ## Implemented and exercised
@@ -19,17 +23,17 @@ Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon —
 
 ## Checks actually completed
 
-| Check | Observed result |
-| --- | --- |
-| `npm run test:unit` | 54 passed |
-| `npm test` | 71 passed, including 17 real PostgreSQL integration tests |
-| `npm run test:e2e` | 3 Chrome workflows passed from a fresh fixture reset |
-| `npm run build` | Production build and TypeScript passed |
-| `npm run contracts` | Generated OpenAPI and TypeScript schemas |
-| Actual backend process restart | Fresh fixture recall confirmed with zero difference; sanitized receipt in `docs/fixture-restart-check.json` |
-| `npm run doctor` | Dependencies/configuration valid; database connected; Meko/model credentials missing |
-| `npm run eval:compare` | Ten deterministic controls: stateless 6/10; approved fixture bundle 10/10 |
-| Live discovery/smoke/evaluation commands | Correct explicit blocker, no live call or fabricated success |
+| Check                                    | Observed result                                                                                             |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run test:unit`                      | 54 passed                                                                                                   |
+| `npm test`                               | 71 passed, including 17 real PostgreSQL integration tests                                                   |
+| `npm run test:e2e`                       | 3 Chrome workflows passed from a fresh fixture reset                                                        |
+| `npm run build`                          | Production build and TypeScript passed                                                                      |
+| `npm run contracts`                      | Generated OpenAPI and TypeScript schemas                                                                    |
+| Actual backend process restart           | Fresh fixture recall confirmed with zero difference; sanitized receipt in `docs/fixture-restart-check.json` |
+| `npm run doctor`                         | Dependencies/configuration valid; database connected; Meko/model credentials missing                        |
+| `npm run eval:compare`                   | Ten deterministic controls: stateless 6/10; approved fixture bundle 10/10                                   |
+| Live discovery/smoke/evaluation commands | Correct explicit blocker, no live call or fabricated success                                                |
 
 The fixture scores are intentionally constructed rule checks, **not** model accuracy, live Meko performance, measured savings or customer outcomes. No total-system token or cost result is claimed. TestClient emits a compatibility deprecation warning recommending httpx2; current tests pass with the pinned httpx version.
 
