@@ -4,7 +4,9 @@ A working local operations desk for source-linked delivery quantity investigatio
 
 The dark interface puts the task first: **add documents → review quantities → export a packet**. Case cards show recorded sent/receipt values, and numbered Review / Compare / Export tabs guide the case workflow. Its original identity takes visual cues from ContextCon; see `docs/design.md`.
 
-**Status: local synthetic-data MVP.** Live Meko and model calls have not been verified. This is not yet a contest-complete or production-ready entry. See `PROJECT_STATUS.md` for evidence and blockers.
+**Status: hosted synthetic-data MVP.** [Open the demo](https://delivery-memory-contextcon.vercel.app). Live Meko and model calls have not been verified. This is not yet a contest-complete or production-ready entry. See `PROJECT_STATUS.md` for evidence and blockers.
+
+The hosted demo gives each visitor a separate workspace, available for 24 hours. It accepts only the supplied fictional sample files. Reviewer/approver switching demonstrates the workflow within that visitor's own sandbox; it is not production identity verification. Source bytes and reviewed state persist in PostgreSQL across server instances. Fixture jobs complete within bounded web requests. Expired sandboxes are refused immediately and their records are cleaned up when new sessions start.
 
 ![Operations desk](docs/screenshots/operations-desk.png)
 
@@ -94,6 +96,6 @@ For runtime model calls, set `AGENT_MODE=live`, `OPENAI_API_KEY`, an `OPENAI_MOD
 
 Supported imports are deliberately narrow: one shipment/item per dispatch CSV; one digital DM-RECEIPT/1 PDF layout; DM-SPEC/1 supporting specifications; PNG/JPEG attachments without counts/OCR. Original PDFs use the browser's native viewer with an extracted-text/anchor alternative; PDF.js overlays and OCR are deferred. Redacted PDF/JSON derivatives remove exact selected strings from the packet data; they do not redact original source PDFs or images. The endpoint is documented in OpenAPI; the UI exposes original snapshot downloads.
 
-No claims filing, carrier portals, ERP/inbox sync, payment, liability decision or customer validation is implemented. Object storage uses private local files; a deployment object-storage adapter, production identity, retention UI, live model benchmark, hosted deployment and recorded demo remain pending. See `docs/security-and-retention.md` before any public deployment.
+No claims filing, carrier portals, ERP/inbox sync, payment, liability decision or customer validation is implemented. The local version stores private files on disk; the hosted fixture sandbox stores its small, known sample documents in PostgreSQL. Production identity, general-purpose private object storage, a retention UI and live model benchmarking remain pending. See `docs/deployment.md` and `docs/security-and-retention.md`.
 
 Original code and fictional fixtures are MIT licensed. Third-party packages retain their licenses; see `THIRD_PARTY_LICENSES.md` and installed license files.

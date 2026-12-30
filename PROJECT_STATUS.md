@@ -1,12 +1,16 @@
 # Project status — 30 December 2026
 
-**Working local synthetic-data MVP; live contest integration is still pending.**
+**Working hosted synthetic-data MVP; live contest integration is still pending.**
+
+Public demo: https://delivery-memory-contextcon.vercel.app. Recorded 90-second walkthrough: https://delivery-memory-contextcon.vercel.app/demo. The Vercel Hobby project and Neon Free database host separate, expiring visitor workspaces with only packaged fictional documents. PostgreSQL stores both reviewed state and small source bytes; bounded fixture jobs run within requests. See `docs/deployment.md` and the 21 observed public checks in `docs/hosted-smoke.json`.
+
+A six-page presentation and source archive are prepared for HackerEarth. Registration is verified under the user's team. Live Meko/model integration remains unverified and is disclosed throughout the app, video and submission materials. A final contest-complete live-integration claim must not be made.
 
 The interface now uses an original dark identity informed by the rendered ContextCon themes page: near-black surfaces, violet controls, mint labels, self-hosted Inter/Space Grotesk, a bespoke evidence-map SVG and numbered investigation cards with a table-view option. The review workflow, fixture labels and approval gates remain intact. See `docs/design.md`.
 
 The final layout puts the operational goal ahead of branding: a direct delivery-quantity question, a short Add documents / Review quantities / Export packet guide, and source-backed sent/receipt previews on each case. Large metric panels and the repeated desk illustration were removed. The case's primary action guides field review before comparison, with consistent outcome labels and numbered Review / Compare / Export tabs.
 
-Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon — verified owner `UlugbekAbdumutalov`, **private**. Direct user approval to create and synchronize this repository was received in chat. The earlier delivery-evidence repository was not changed. Full MVP commit `6ac240f64b7753479d9e0f9335fbca01fa0b1677` was synchronized through the authenticated GitHub connector, its tree matched all reviewed local files, and the identical Git objects were imported into the local checkout. This handoff-status update follows that verified implementation commit; use `git rev-parse HEAD` or GitHub main for the final head. CLI Git credentials remain unconfigured; future connector synchronization can continue without exposing a token.
+Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon — verified owner `UlugbekAbdumutalov`, **public** after direct user approval in chat and a scan of all 115 historical blobs for configured secrets/credential markers. The earlier delivery-evidence repository was not changed. The implementation and dark redesign were synchronized through the authenticated GitHub connector with matching local/remote trees. Use `git rev-parse HEAD` or GitHub main for the current commit. CLI Git credentials remain unconfigured; connector synchronization avoids exposing a token.
 
 ## Implemented and exercised
 
@@ -26,7 +30,7 @@ Repository: https://github.com/UlugbekAbdumutalov/delivery-memory-contextcon —
 | Check                                    | Observed result                                                                                             |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `npm run test:unit`                      | 54 passed                                                                                                   |
-| `npm test`                               | 71 passed, including 17 real PostgreSQL integration tests                                                   |
+| Python unit + database/hosted checks      | 76 passed: 54 unit and 22 real PostgreSQL integration/hosting tests                                          |
 | `npm run test:e2e`                       | 3 Chrome workflows passed from a fresh fixture reset                                                        |
 | `npm run build`                          | Production build and TypeScript passed                                                                      |
 | `npm run contracts`                      | Generated OpenAPI and TypeScript schemas                                                                    |
@@ -41,10 +45,10 @@ The fixture scores are intentionally constructed rule checks, **not** model accu
 
 1. Configure a dedicated Meko demo datapack/key privately in `.env`; discover actual server schemas, adapt unverified response assumptions and prove live promotion/retrieval after restart. A separate-member visibility claim needs a separate invited-member test.
 2. Configure an available structured-output model and explicit authorized budget, then run actual role/model verification and the live A/B/C evaluation. The full live benchmark harness remains incomplete; condition C currently reports a blocker.
-3. Production authentication/memberships, object-store adapter, aggregate spend controls, resource-isolated parsing and retention/deletion operations are required before public hosting. Production startup is deliberately disabled.
+3. Production authentication/memberships, general-purpose private object storage, aggregate spend controls, resource-isolated parsing and scheduled retention/deletion are required before hosting real records. Production startup remains disabled; the separately bounded public fixture sandbox is implemented.
 4. Docker is not installed on this workstation. Compose/image startup and POSIX setup are supplied but untested on their target platforms. Native Windows/PostgreSQL setup was exercised.
 5. Optional OCR, PDF.js overlays, arbitrary CSV mapping, multi-item manifests, a redaction UI and durable model-stage resume are deferred. Native PDF viewing and source-text alternatives work.
-6. Hosted deployment, public repository visibility, recorded demo, registration and submission have not been performed. They must not be represented as complete.
+6. Hosted deployment, public repository visibility, recorded walkthrough and registration are verified. Final submission status must be checked in the competition dashboard; live Meko eligibility remains unresolved.
 
 ## Resume
 

@@ -9,6 +9,7 @@ from sqlalchemy import select, delete
 from .config import ROOT, STORAGE
 from .db import Session, Case, Source, Fact, Snapshot, Job, Audit, FixtureMemory, uid, audit
 from .parser import parse, CSV_COLUMNS
+from . import storage
 
 def dispatch(scope,quantity,unit):
     buf=io.StringIO(newline=''); writer=csv.writer(buf)
@@ -36,7 +37,7 @@ def scope_for(ref,supplier='S-01'):
     return dict(shipment_ref=ref,destination='Doha / Store 04',delivery_date='2026-12-30',supplier_id=supplier,item_id='P-001',packaging_version='V2')
 
 def add_source(s,case,name,raw):
-    sid=uid(); key=uid(); STORAGE.mkdir(parents=True,exist_ok=True); (STORAGE/key).write_bytes(raw)
+    sid=uid(); key=uid(); storage.put(s,key,case.workspace_id,raw)
     parsed=parse(name,raw)
     mime='text/csv' if name.endswith('.csv') else 'application/pdf'
     doc=Source(id=sid,workspace_id=case.workspace_id,case_id=case.id,digest=hashlib.sha256(raw).hexdigest(),filename=name,mime=mime,storage_key=key,data=dict(parsed,state='succeeded',size=len(raw),version=1,uploader='demo-seed',processing_version='parser/1'))
@@ -45,31 +46,38 @@ def add_source(s,case,name,raw):
     if parsed['kind']=='receipt': case.data['fields']['receipts'].append(dict(parsed['fields'],source_id=sid))
     return doc
 
-def seed(reset=False):
-    files=ROOT/'fixtures'/'files'; files.mkdir(parents=True,exist_ok=True)
+def fictional_documents():
     scope=scope_for('SND-1048')
     originals={'dispatch.csv':dispatch(scope,'5','case'),'receipt-60.pdf':receipt(scope,'60','each','RCV-1048-A'),
       'supplier-spec.pdf':pdf_lines('DM-SPEC/1',['Sandstone Supply Co. / Supplier S-01','Item P-001 / Packaging V2','One case contains 12 eaches.','Valid from 2026-01-01 through 2027-12-31.','Revision: V2 / Fictional supplier specification'])}
     split_scope=scope_for('SND-1051')
     originals.update({'receipt-18.pdf':receipt(split_scope,'18','carton','RCV-1051-A'),'receipt-2.pdf':receipt(split_scope,'2','carton','RCV-1051-B')})
-    for name,raw in originals.items(): (files/name).write_bytes(raw)
+    return originals
+
+def seed_workspace(s, workspace):
+    originals=fictional_documents()
+    scenarios=[('DM-0001','The first packaging question','SND-1048','S-01','5','case','60','each'),
+      ('DM-0002','Same item. A new session.','SND-1049','S-01','5','case','60','each'),
+      ('DM-0003','Another supplier, another pack','SND-1050','S-02','5','case','60','each'),
+      ('DM-0004','A delivery in two parts','SND-1051','S-01','20','carton','18','carton')]
+    for ref,title,shipment,supplier,dispatched,du,received,ru in scenarios:
+        scope=scope_for(shipment,supplier)
+        c=Case(id=uid(),workspace_id=workspace,revision=1,data=dict(reference=ref,title=title,authority='operations_reviewer',state='needs_review',approval=None,result=None,
+            fields=dict(scope=scope,dispatched=None,dispatch_unit=du,dispatch_source_id='',receipts=[],fields_reviewed=False)))
+        s.add(c)
+        add_source(s,c,f'{shipment}-dispatch.csv',dispatch(scope,dispatched,du))
+        add_source(s,c,f'{shipment}-receipt.pdf',receipt(scope,received,ru,'RCV-1051-A' if ref=='DM-0004' else f'RCV-{shipment}-A'))
+        if ref=='DM-0001': add_source(s,c,'supplier-spec.pdf',originals['supplier-spec.pdf'])
+        s.flush()
+        audit(s,c.workspace_id,c.id,'demo_seed','system','Original fictional documents parsed; extracted fields await review.',revision=1)
+
+def seed(reset=False):
+    files=ROOT/'fixtures'/'files'; files.mkdir(parents=True,exist_ok=True)
+    for name,raw in fictional_documents().items(): (files/name).write_bytes(raw)
     with Session.begin() as s:
         if reset:
             for cls in (Job,Audit,Snapshot,Fact,FixtureMemory,Source,Case):
                 s.execute(delete(cls).where(cls.workspace_id.in_(['demo-north','demo-south'])))
         if s.scalar(select(Case).where(Case.workspace_id=='demo-north')): return
-        scenarios=[('DM-0001','The first packaging question','SND-1048','S-01','5','case','60','each'),
-          ('DM-0002','Same item. A new session.','SND-1049','S-01','5','case','60','each'),
-          ('DM-0003','Another supplier, another pack','SND-1050','S-02','5','case','60','each'),
-          ('DM-0004','A delivery in two parts','SND-1051','S-01','20','carton','18','carton')]
-        for ref,title,shipment,supplier,dispatched,du,received,ru in scenarios:
-            scope=scope_for(shipment,supplier)
-            c=Case(id=uid(),workspace_id='demo-north',revision=1,data=dict(reference=ref,title=title,authority='operations_reviewer',state='needs_review',approval=None,result=None,
-                fields=dict(scope=scope,dispatched=None,dispatch_unit=du,dispatch_source_id='',receipts=[],fields_reviewed=False)))
-            s.add(c)
-            add_source(s,c,f'{shipment}-dispatch.csv',dispatch(scope,dispatched,du))
-            add_source(s,c,f'{shipment}-receipt.pdf',receipt(scope,received,ru,'RCV-1051-A' if ref=='DM-0004' else f'RCV-{shipment}-A'))
-            if ref=='DM-0001': add_source(s,c,'supplier-spec.pdf',originals['supplier-spec.pdf'])
-            s.flush()
-            audit(s,c.workspace_id,c.id,'demo_seed','system','Original fictional documents parsed; extracted fields await review.',revision=1)
+        seed_workspace(s,'demo-north')
     print('Seeded four fictional cases. All quantity fields require review.')

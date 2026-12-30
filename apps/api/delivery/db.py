@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from uuid import uuid4
-from sqlalchemy import create_engine, String, Integer, JSON, Text, UniqueConstraint, DateTime
+from sqlalchemy import create_engine, String, Integer, JSON, Text, UniqueConstraint, DateTime, LargeBinary
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from .config import DATABASE_URL
 
@@ -76,6 +76,17 @@ class FixtureMemory(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True)
     workspace_id: Mapped[str] = mapped_column(String, index=True)
     data: Mapped[dict] = mapped_column(JSON)
+
+class DemoSandbox(Base):
+    __tablename__ = 'demo_sandboxes'
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+class PrivateObject(Base):
+    __tablename__ = 'private_objects'
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(String, index=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 Session = sessionmaker(engine, expire_on_commit=False)

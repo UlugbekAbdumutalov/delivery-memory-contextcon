@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import io
+from urllib.parse import quote
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -12,7 +13,7 @@ from sqlalchemy import select, func, update
 from sqlalchemy.exc import IntegrityError
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import config
+from . import config, storage
 from .db import Session, Case, Source, Fact, Snapshot, Job, Audit, audit, uid, stamp
 from .contracts import CreateCase, EditCase, Revision, ApprovePacket, FactInput, ApproveFact, SessionInput, Redactions
 from .parser import sniff, FormatError, MAX_BYTES
@@ -22,19 +23,19 @@ from .exports import json_packet, pdf_packet, redacted_snapshot
 @asynccontextmanager
 async def lifespan(app):
     config.validate_startup()
-    config.STORAGE.mkdir(parents=True,exist_ok=True)
+    if not config.HOSTED_DEMO: config.STORAGE.mkdir(parents=True,exist_ok=True)
     yield
 
 app=FastAPI(title='Delivery Memory API',version='0.1.0',lifespan=lifespan)
-app.add_middleware(SessionMiddleware,secret_key=config.SESSION_SECRET or 'invalid-unconfigured-session-secret',same_site='strict',https_only=False,max_age=8*60*60,session_cookie='dm_session')
-app.add_middleware(TrustedHostMiddleware,allowed_hosts=['localhost','127.0.0.1','testserver','api'])
+app.add_middleware(SessionMiddleware,secret_key=config.SESSION_SECRET or 'invalid-unconfigured-session-secret',same_site='strict',https_only=config.HOSTED_DEMO,max_age=8*60*60,session_cookie='dm_session')
+app.add_middleware(TrustedHostMiddleware,allowed_hosts=[h for h in config.trusted_hosts() if h])
 limits=defaultdict(deque)
 
 @app.middleware('http')
 async def safety(request,call_next):
     if request.method not in ('GET','HEAD','OPTIONS'):
         origin=request.headers.get('origin')
-        if origin and origin not in ('http://localhost:3000','http://127.0.0.1:3000','http://localhost:8000','http://127.0.0.1:8000'):
+        if origin and origin not in config.allowed_origins():
             return Response('Origin refused',status_code=403)
         if request.headers.get('content-length') and int(request.headers['content-length'])>MAX_BYTES+65536:
             return Response('Upload limit exceeded',status_code=413)
@@ -43,6 +44,11 @@ async def safety(request,call_next):
         if len(bucket)>=120: return Response('Rate limit; retry in a minute',status_code=429)
         bucket.append(now)
     response=await call_next(request)
+    if config.HOSTED_DEMO and response.status_code < 400 and request.session.get('user'):
+        # Bounded fixture-only work finishes inside a request, never after a function exits.
+        from .worker import process_one
+        for _ in range(5):
+            if not await process_one(request.session['user']['workspace_id']): break
     response.headers['X-Content-Type-Options']='nosniff'
     response.headers['Cache-Control']='no-store'
     response.headers['Referrer-Policy']='same-origin'
@@ -51,8 +57,17 @@ async def safety(request,call_next):
 def identity(request:Request):
     user=request.session.get('user')
     if not user: raise HTTPException(401,'Start a local demo session first.')
+    if config.HOSTED_DEMO:
+        from .sandbox import active
+        sandbox_id=request.session.get('sandbox_id')
+        if not sandbox_id or not active(sandbox_id) or user['workspace_id'] not in (f'guest-{sandbox_id}-north',f'guest-{sandbox_id}-south'):
+            raise HTTPException(401,'Your demo expired. Start a fresh session.')
     if request.method not in ('GET','HEAD') and request.headers.get('x-csrf-token')!=request.session.get('csrf'):
         raise HTTPException(403,'Invalid session request token')
+    if config.HOSTED_DEMO and request.method not in ('GET','HEAD') and not request.url.path.endswith('/session'):
+        with Session() as s:
+            if s.scalar(select(func.count()).select_from(Audit).where(Audit.workspace_id==user['workspace_id'])) >= 250:
+                raise HTTPException(429,'This fictional sandbox reached its review-history limit. Start a fresh demo after it expires.')
     return user
 
 def approver(user=Depends(identity)):
@@ -66,13 +81,22 @@ def health():
 
 @app.get('/session')
 def get_session(request:Request):
-    return dict(user=request.session.get('user'),csrf=request.session.get('csrf'),context_mode=config.CONTEXT_MODE,agent_mode=config.AGENT_MODE,timezone=config.TIMEZONE,currency=config.CURRENCY,demo_only=True)
+    user=request.session.get('user')
+    if config.HOSTED_DEMO and user:
+        from .sandbox import active
+        if not active(request.session.get('sandbox_id')): request.session.clear(); user=None
+    return dict(user=user,csrf=request.session.get('csrf'),context_mode=config.CONTEXT_MODE,agent_mode=config.AGENT_MODE,timezone=config.TIMEZONE,currency=config.CURRENCY,demo_only=True,hosted_demo=config.HOSTED_DEMO)
 
 @app.post('/session')
 def login(body:SessionInput,request:Request):
     if not config.DEMO: raise HTTPException(403,'Demo sign-in disabled')
+    sandbox_id=None; workspace=body.workspace
+    if config.HOSTED_DEMO:
+        from .sandbox import begin
+        sandbox_id,workspace=begin(request.session.get('sandbox_id'),'north' if body.workspace=='demo-north' else 'south')
     request.session.clear()
-    request.session['user']=dict(id=f"demo-{body.role}",name='Demo approver' if body.role=='approver' else 'Demo reviewer',role=body.role,workspace_id=body.workspace)
+    if sandbox_id: request.session['sandbox_id']=sandbox_id
+    request.session['user']=dict(id=f"demo-{body.role}",name='Demo approver' if body.role=='approver' else 'Demo reviewer',role=body.role,workspace_id=workspace)
     request.session['csrf']=uid()
     return get_session(request)
 
@@ -115,6 +139,11 @@ def edit_case(case_id:str,body:EditCase,user=Depends(identity)):
 async def upload_source(case_id:str,request:Request,file:UploadFile=File(...),user=Depends(identity)):
     raw=await file.read(MAX_BYTES+1)
     filename=Path((file.filename or 'upload').replace('\\','/')).name[:120]
+    if config.HOSTED_DEMO:
+        from .seed import fictional_documents
+        known={hashlib.sha256(value).hexdigest() for value in fictional_documents().values()}
+        if hashlib.sha256(raw).hexdigest() not in known:
+            raise HTTPException(422,'This public demo accepts only the supplied fictional sample documents. Do not upload real records.')
     try: mime=sniff(filename,raw)
     except FormatError as e: raise HTTPException(422,str(e))
     digest=hashlib.sha256(raw).hexdigest()
@@ -128,8 +157,7 @@ async def upload_source(case_id:str,request:Request,file:UploadFile=File(...),us
         total_bytes=sum(int(row.data.get('size',0)) for row in s.scalars(select(Source).where(Source.workspace_id==c.workspace_id)))
         if total_bytes+len(raw)>200*1024*1024: raise HTTPException(429,'Workspace storage quota reached')
         source_id=uid(); key=uid()
-        config.STORAGE.mkdir(parents=True,exist_ok=True)
-        (config.STORAGE/key).write_bytes(raw)
+        storage.put(s,key,c.workspace_id,raw)
         doc=Source(id=source_id,workspace_id=c.workspace_id,case_id=c.id,digest=digest,filename=filename,mime=mime,storage_key=key,
             data=dict(state='queued',size=len(raw),uploader=user['id'],version=1,anchors=[],text='',fields={},kind='pending'))
         s.add(doc)
@@ -146,9 +174,9 @@ def source_file(source_id:str,user=Depends(identity)):
     with Session() as s:
         row=s.scalar(select(Source).where(Source.id==source_id,Source.workspace_id==user['workspace_id']))
         if not row: raise HTTPException(404,'Source not found')
-        path=config.STORAGE/row.storage_key
-        if not path.is_file(): raise HTTPException(404,'Source bytes unavailable')
-        return FileResponse(path,media_type=row.mime,filename=row.filename,content_disposition_type='inline',headers={'Content-Security-Policy':"default-src 'none'; sandbox"})
+        try: raw=storage.get(s,row.storage_key,row.workspace_id)
+        except FileNotFoundError: raise HTTPException(404,'Source bytes unavailable')
+        return Response(raw,media_type=row.mime,headers={'Content-Security-Policy':"default-src 'none'; sandbox",'Content-Disposition':"inline; filename*=UTF-8''"+quote(row.filename,safe='')})
 
 @app.post('/cases/{case_id}/reconcile')
 async def reconcile_case(case_id:str,body:Revision,user=Depends(identity)):
@@ -247,6 +275,7 @@ def integration(user=Depends(identity)):
 
 @app.get('/demo/fixtures/{name}')
 def fixture_download(name:str,user=Depends(identity)):
-    allowed={'dispatch.csv','receipt-60.pdf','receipt-18.pdf','receipt-2.pdf','supplier-spec.pdf'}
-    if name not in allowed: raise HTTPException(404,'Fixture not found')
-    return FileResponse(config.ROOT/'fixtures'/'files'/name,filename=name)
+    from .seed import fictional_documents
+    documents=fictional_documents()
+    if name not in documents: raise HTTPException(404,'Fixture not found')
+    return Response(documents[name],media_type='text/csv' if name.endswith('.csv') else 'application/pdf',headers={'Content-Disposition':f'attachment; filename="{name}"'})

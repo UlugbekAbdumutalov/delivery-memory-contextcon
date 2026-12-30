@@ -1,6 +1,10 @@
 # Security and retention scope
 
-This build is a **loopback-only synthetic demonstration**. Local role/workspace selection is intentionally available for reviewer/approver and isolation tests. It is not real identity verification. Production mode refuses startup until an established production identity integration is implemented. Do not expose these demo ports or role selection publicly or upload real customer records.
+The original development mode is a **loopback-only synthetic demonstration**. Local role/workspace selection is intentionally available for reviewer/approver and isolation tests. It is not real identity verification. Production mode refuses startup until an established production identity integration is implemented. Do not expose those local demo ports publicly or upload real customer records.
+
+A separate `HOSTED_DEMO` mode serves the public fictional judging sandbox. It assigns an isolated workspace pair per visitor, binds it to a signed Secure/HttpOnly/SameSite cookie, checks expiry and refuses cross-workspace identifiers. Role switching affects only that visitor's samples. Only byte-identical packaged documents can be imported, and fixture-only startup prevents external provider calls. Source bytes are stored in workspace-scoped PostgreSQL rows. This is an anonymous sample playground, not authenticated access to a real organization.
+
+Hosted access expires after 24 hours; expired data is removed opportunistically on subsequent session allocations. Immediate deletion at expiry is not guaranteed. A global allocation cap and per-workspace history, source, case, and job limits bound the demo. The local in-memory request limiter is supplemented by these database quotas, but is still not a distributed rate limiter. Real-record public hosting requires the production controls below.
 
 Implemented: signed SameSite Strict sessions, per-session mutation tokens, request origin checks, host allowlist, server-side workspace checks for cases/sources/facts/snapshots/activity, generated private storage keys, upload/type/page/pixel bounds, 25-second extraction timeout, job and storage quotas, delayed bounded retries, explicit provider opt-in, no SDK retries, structured model output validation and citation checks, canonical approval validation, and immutable approved snapshot updates blocked at the database level.
 

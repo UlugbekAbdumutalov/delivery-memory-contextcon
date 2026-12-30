@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-30T16:15:21.121799+00:00",
+  "origin": "https://delivery-memory-contextcon.vercel.app",
+  "context_mode": "fixture",
+  "checks": [
+    "public API returns JSON without Vercel login",
+    "fixture modes disclosed",
+    "isolated secure demo session A",
+    "isolated secure demo session B",
+    "four cases seeded for each visitor",
+    "visitor case IDs are disjoint",
+    "cross-visitor case read rejected",
+    "durable source bytes available",
+    "cross-visitor source read rejected",
+    "non-sample uploads rejected",
+    "second receipt accepted",
+    "request-bounded parse persisted",
+    "human field review saved",
+    "comparison runs",
+    "20 versus 18 plus 2 reconciles exactly",
+    "immutable packet approved",
+    "PDF export available",
+    "JSON export available",
+    "duplicate source excluded",
+    "untrusted origin rejected",
+    "missing mutation token rejected"
+  ]
+}

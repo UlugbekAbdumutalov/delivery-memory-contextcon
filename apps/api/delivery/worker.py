@@ -9,7 +9,7 @@ from contextvars import ContextVar
 from datetime import timedelta
 from sqlalchemy import select, or_, and_
 from .db import Session, Job, Source, Case, Fact, now, stamp, audit, uid
-from .config import STORAGE
+from .config import STORAGE, HOSTED_DEMO
 from .context import get_context, ContextUnavailable
 from .service import revise, fact_json
 
@@ -20,14 +20,15 @@ LEASE_OWNER=ContextVar('lease_owner',default=None)
 class LeaseLost(RuntimeError): pass
 
 def check_lease(job):
-    if job.status!='running' or job.data.get('lease_owner')!=LEASE_OWNER.get():
+    if not job or job.status!='running' or job.data.get('lease_owner')!=LEASE_OWNER.get():
         raise LeaseLost('Job lease changed; stale worker writes refused.')
 
-def claim():
+def claim(workspace=None):
     with Session.begin() as s:
-        j=s.scalar(select(Job).where(Job.attempts<MAX_ATTEMPTS,
+        query=select(Job).where(Job.attempts<MAX_ATTEMPTS,
             or_(and_(Job.status=='queued',Job.available_at<=now()),and_(Job.status=='running',Job.lease_until<now())))
-            .order_by(Job.available_at).with_for_update(skip_locked=True).limit(1))
+        if workspace: query=query.where(Job.workspace_id==workspace)
+        j=s.scalar(query.order_by(Job.available_at).with_for_update(skip_locked=True).limit(1))
         if not j: return None
         if j.data.get('external_inflight'):
             j.status='needs_review'; j.data=dict(j.data,error='External write outcome is uncertain after interruption. Inspect the configured datapack before retrying; no duplicate write was attempted.')
@@ -44,12 +45,22 @@ def checkpoint(job_id, **data):
 
 def parse_document(job_id):
     with Session() as s:
-        job=s.get(Job,job_id); doc=s.get(Source,job.data['source_id'])
+        job=s.get(Job,job_id)
+        if not job: raise LeaseLost('Job expired or was removed.')
+        doc=s.get(Source,job.data['source_id'])
         filename=doc.filename; path=str(STORAGE/doc.storage_key)
-    result=subprocess.run([sys.executable,'-m','delivery.parse_job',filename,path],capture_output=True,text=True,timeout=25,encoding='utf-8',env={**os.environ,'PYTHONIOENCODING':'utf-8'})
-    try: parsed=json.loads(result.stdout)
-    except ValueError: raise RuntimeError('Parser returned no valid result')
-    if result.returncode or parsed.get('error'): raise RuntimeError(parsed.get('error','Parser failed'))
+    if HOSTED_DEMO:
+        # Public API permits only byte-identical packaged fixtures, never arbitrary PDFs.
+        from .storage import get
+        from .parser import parse
+        with Session() as s:
+            doc=s.get(Source,job.data['source_id'])
+            parsed=parse(filename,get(s,doc.storage_key,doc.workspace_id))
+    else:
+        result=subprocess.run([sys.executable,'-m','delivery.parse_job',filename,path],capture_output=True,text=True,timeout=25,encoding='utf-8',env={**os.environ,'PYTHONIOENCODING':'utf-8'})
+        try: parsed=json.loads(result.stdout)
+        except ValueError: raise RuntimeError('Parser returned no valid result')
+        if result.returncode or parsed.get('error'): raise RuntimeError(parsed.get('error','Parser failed'))
     with Session.begin() as s:
         job=s.get(Job,job_id); doc=s.get(Source,job.data['source_id']); case=s.scalar(select(Case).where(Case.id==job.case_id).with_for_update())
         check_lease(job)
@@ -73,7 +84,9 @@ def parse_document(job_id):
 
 async def publish(job_id):
     with Session() as s:
-        job=s.get(Job,job_id); row=s.get(Fact,job.data['fact_id'])
+        job=s.get(Job,job_id)
+        if not job: raise LeaseLost('Job expired or was removed.')
+        row=s.get(Fact,job.data['fact_id'])
         if row.revision!=job.data['canonical_revision'] or row.status not in ('approved_local','published'): return
         fact=fact_json(row); data=copy.deepcopy(job.data)
     store=get_context(); session_id=f"publish:{fact['fact_id']}:{fact['canonical_revision']}"
@@ -103,13 +116,16 @@ async def publish(job_id):
         row.status='published'; row.data=dict(row.data,publication=publication,published_at=stamp())
         audit(s,row.workspace_id,row.data['case_id'],'fact_published','worker','Fixture context persisted.' if publication['mode']=='fixture' else 'Meko promotion retrieved through collective knowledge search.',operation_id=f'published:{row.id}:{row.revision}',fact_ids=[row.id],publication_id=publication['id'],mode=publication['mode'])
 
-async def process_one():
-    claimed=claim()
+async def process_one(workspace=None):
+    claimed=claim(workspace)
     if not claimed: return False
     job_id,token=claimed
     LEASE_OWNER.set(token)
     try:
-        with Session() as s: job=s.get(Job,job_id); kind=job.kind; data=copy.deepcopy(job.data)
+        with Session() as s:
+            job=s.get(Job,job_id)
+            if not job: return True
+            kind=job.kind; data=copy.deepcopy(job.data)
         if kind=='parse': await asyncio.to_thread(parse_document,job_id)
         elif kind=='publish': await publish(job_id)
         elif kind=='agent_event':
@@ -123,7 +139,7 @@ async def process_one():
     except Exception as e:
         with Session.begin() as s:
             job=s.scalar(select(Job).where(Job.id==job_id).with_for_update())
-            if job.status!='running' or job.data.get('lease_owner')!=token: return True
+            if not job or job.status!='running' or job.data.get('lease_owner')!=token: return True
             uncertain=job.data.get('external_inflight',False)
             job.status='needs_review' if uncertain else 'failed' if job.attempts>=MAX_ATTEMPTS else 'queued'
             safe=str(e)[:300] if isinstance(e,(ContextUnavailable,RuntimeError)) else 'Processing failed; inspect local worker diagnostics without exposing credentials.'

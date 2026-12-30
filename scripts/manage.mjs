@@ -105,7 +105,7 @@ else if (cmd === "unit")
     "-q",
   ]);
 else if (cmd === "integration")
-  run(["-m", "pytest", "apps/api/tests/test_integration.py", "-q"]);
+  run(["-m", "pytest", "apps/api/tests/test_integration.py", "apps/api/tests/test_hosted_demo.py", "-q"]);
 else if (cmd === "contracts") {
   const r = spawnSync(python, ["-m", "delivery.cli", "contracts"], {
     stdio: "inherit",

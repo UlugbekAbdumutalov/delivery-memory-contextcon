@@ -14,6 +14,8 @@
 - [ ] Real production identity/memberships, HTTPS and deployment hardening.
 - [ ] Private object-store adapter and verified retention/deletion procedures.
 - [ ] Docker clean startup and POSIX setup verification on their target environments.
-- [ ] Recorded demo under five minutes and matching judge guide.
-- [ ] Public/open-source publication authorized by user before judging.
+- [x] Real 90-second recorded hosted fixture walkthrough, with explicit integration limits.
+- [x] Public repository publication explicitly authorized; history scanned and visibility verified.
+- [x] Hosted isolated fictional demo and two-visitor end-to-end checks on Vercel/Neon free plans.
+- [x] Six-page presentation PDF prepared and visually reviewed.
 - [ ] Final registration/submission terms reviewed; actual entry submitted separately.

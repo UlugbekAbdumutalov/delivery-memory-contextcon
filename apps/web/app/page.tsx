@@ -393,8 +393,15 @@ export default function Desk() {
           <div className="mode-callout">
             <Info size={18} />
             <div>
-              <strong>Local demonstration</strong>
+              <strong>
+                {session?.hosted_demo
+                  ? "Your isolated demo"
+                  : "Local demonstration"}
+              </strong>
               <p>
+                {session?.hosted_demo
+                  ? "Your own 24-hour fictional demo. Sample documents only. "
+                  : ""}
                 Fixture agents and persistent fixture memory. No live Meko or
                 model activity is claimed.
               </p>
@@ -408,8 +415,10 @@ export default function Desk() {
             Open the review desk <ArrowRight size={17} />
           </button>
           <p className="small muted">
-            Starts a local reviewer session. You can switch to approver inside
-            the desk. Synthetic data only.
+            {session?.hosted_demo
+              ? "Starts your own reviewer session, available for 24 hours."
+              : "Starts a local reviewer session."}{" "}
+            You can switch to approver inside the desk. Synthetic data only.
           </p>
           {error && (
             <div role="alert" className="error">
@@ -447,7 +456,7 @@ export default function Desk() {
           <div>
             <strong>Sandstone Supply</strong>
             <small>
-              {session.user.workspace_id === "demo-north"
+              {session.user.workspace_id.endsWith("-north")
                 ? "North workspace"
                 : "South workspace"}
             </small>
@@ -2138,13 +2147,21 @@ export default function Desk() {
                       </div>
                       <div>
                         <dt>Deployment</dt>
-                        <dd>Loopback-only synthetic demo</dd>
+                        <dd>
+                          {session.hosted_demo
+                            ? "Isolated 24-hour fictional sandbox"
+                            : "Loopback-only synthetic demo"}
+                        </dd>
                       </div>
                     </dl>
                     <label className="form-field">
                       Demo workspace
                       <select
-                        value={session.user.workspace_id}
+                        value={
+                          session.user.workspace_id.endsWith("-north")
+                            ? "demo-north"
+                            : "demo-south"
+                        }
                         onChange={(e) =>
                           action(async () => {
                             setCurrent(null);
@@ -2269,6 +2286,7 @@ export default function Desk() {
       {modal === "upload" && current && (
         <UploadModal
           busy={busy}
+          hosted={session.hosted_demo}
           close={() => setModal("")}
           save={(file) =>
             action(async () => {
@@ -2676,10 +2694,12 @@ function CreateModal({
 
 function UploadModal({
   busy,
+  hosted = false,
   close,
   save,
 }: {
   busy: boolean;
+  hosted?: boolean;
   close: () => void;
   save: (file: File) => void;
 }) {
@@ -2687,22 +2707,60 @@ function UploadModal({
   return (
     <Modal
       title="Add source evidence"
-      subtitle="Private originals. Candidate extracts. Human review."
+      subtitle={
+        hosted
+          ? "Fictional sample documents only. Your session expires after 24 hours."
+          : "Private originals. Candidate extracts. Human review."
+      }
       close={close}
     >
       <div className="modal-body">
-        <label className="upload-zone">
-          <Upload size={28} />
-          <strong>{file ? file.name : "Choose a source document"}</strong>
-          <span>Dispatch CSV · DM-RECEIPT/1 PDF · PNG/JPEG attachment</span>
-          <small>5 MiB maximum · 10 PDF pages · UTF-8 CSV</small>
-          <input
-            aria-label="Source document"
-            type="file"
-            accept=".csv,.pdf,.png,.jpg,.jpeg"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-          />
-        </label>
+        {hosted ? (
+          <div className="form-field">
+            <strong>Choose a fictional sample</strong>
+            <p>No real records. Each visitor has a separate demo workspace.</p>
+            <select
+              aria-label="Sample document"
+              defaultValue=""
+              onChange={async (e) => {
+                const name = e.target.value;
+                if (!name) {
+                  setFile(null);
+                  return;
+                }
+                const response = await fetch(`/api/demo/fixtures/${name}`);
+                if (response.ok)
+                  setFile(new File([await response.blob()], name));
+              }}
+            >
+              <option value="">Select a sample document</option>
+              {[
+                "receipt-2.pdf",
+                "receipt-18.pdf",
+                "receipt-60.pdf",
+                "dispatch.csv",
+                "supplier-spec.pdf",
+              ].map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <label className="upload-zone">
+            <Upload size={28} />
+            <strong>{file ? file.name : "Choose a source document"}</strong>
+            <span>Dispatch CSV · DM-RECEIPT/1 PDF · PNG/JPEG attachment</span>
+            <small>5 MiB maximum · 10 PDF pages · UTF-8 CSV</small>
+            <input
+              aria-label="Source document"
+              type="file"
+              accept=".csv,.pdf,.png,.jpg,.jpeg"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
+          </label>
+        )}
         <div className="import-schema">
           <span className="mini-eyebrow">
             SUPPORTED DISPATCH COLUMNS / FIXED ORDER

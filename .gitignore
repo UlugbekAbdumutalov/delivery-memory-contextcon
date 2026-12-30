@@ -13,3 +13,4 @@ playwright-report/
 test-results/
 work/
 *.log
+/apps/web/public/demo.webm

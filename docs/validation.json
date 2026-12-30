@@ -3,8 +3,8 @@
   "environment": "Windows, task-local Python 3.12 and PostgreSQL 16.14, Node 24.15, Chrome",
   "unit_tests": { "passed": 54 },
   "complete_python_suite": {
-    "passed": 71,
-    "integration_tests": 17,
+    "passed": 76,
+    "integration_tests": 22,
     "warnings": [
       "Starlette TestClient recommends httpx2; pinned httpx compatibility tests pass."
     ]
@@ -41,6 +41,20 @@
   "live_application_model_calls": 0,
   "live_integration": "blocked: credentials and dedicated datapack not configured",
   "docker_validation": "not run; Docker unavailable",
-  "public_deployment": "not performed",
+  "public_deployment": "Vercel and Neon; 21 hosted checks passed; see hosted-smoke.json",
+  "recorded_demo": {
+    "seconds": 90,
+    "url": "https://delivery-memory-contextcon.vercel.app/demo",
+    "live_meko": false
+  },
+  "hosted_controls": [
+    "isolated visitors",
+    "secure cookies",
+    "24-hour expiry",
+    "known sample bytes only",
+    "durable PostgreSQL source bytes",
+    "allocation and history quotas",
+    "fixture-only jobs"
+  ],
   "submission": "not performed"
 }

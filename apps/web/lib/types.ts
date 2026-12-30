@@ -136,4 +136,5 @@ export type Session = {
   timezone: string;
   currency: string;
   demo_only: boolean;
+  hosted_demo?: boolean;
 };
